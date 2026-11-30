@@ -99,6 +99,20 @@ const QUERIES_CONFIG = {
  * Existing Query Execution Engine (UNCHANGED & PRESERVED)
  * -------------------------------------------------------------
  */
+/**
+ * Helper to identify bind variables in SQL (:variable_name) outside string literals and comments.
+ */
+function extractBindVariables(sql) {
+  if (!sql) return [];
+  const withoutStrings = sql.replace(/'(?:''|[^'])*'/g, '');
+  const withoutComments = withoutStrings
+    .replace(/--.*$/gm, '')
+    .replace(/\/\*[\s\S]*?\*\//g, '');
+  const matches = withoutComments.match(/(?<!:):([A-Za-z][A-Za-z0-9_]*|\d+)/g);
+  if (!matches) return [];
+  return [...new Set(matches.map((m) => m.slice(1)))];
+}
+
 async function handleQueryExecution(req, res) {
   let rawQuery = '';
 
@@ -138,7 +152,8 @@ async function handleQueryExecution(req, res) {
     connection = await db.getConnection();
 
     const maxRows = parseInt(req.body?.maxRows || req.query?.maxRows, 10) || 2000;
-    const result = await connection.execute(cleanSql, [], {
+    const binds = req.body?.binds || req.body?.params || [];
+    const result = await connection.execute(cleanSql, binds, {
       outFormat: db.oracledb.OUT_FORMAT_OBJECT,
       maxRows: maxRows,
     });
@@ -172,7 +187,12 @@ async function handleQueryExecution(req, res) {
     } else if (error.message.includes('ORA-00942')) {
       friendlyHint = 'Table or view does not exist. Check table name spelling or schema prefix (e.g. apps.table_name).';
     } else if (error.message.includes('ORA-01008')) {
-      friendlyHint = 'Not all variables bound. Your query has bind variables (like :orgId). Replace them with literal values.';
+      const detectedBinds = extractBindVariables(cleanSql);
+      if (detectedBinds.length > 0) {
+        friendlyHint = `Not all variables bound. Your query contains bind variable(s): ${detectedBinds.map(b => ':' + b).join(', ')}. In Oracle SQL Developer, these prompt you in a popup. In this app, please replace them in your SQL with literal values (for example, replace :${detectedBinds[0]} with a number, string, or DATE 'YYYY-MM-DD').`;
+      } else {
+        friendlyHint = 'Not all variables bound. Your query has bind variables (like :variable). Replace them with literal values in your SQL.';
+      }
     } else if (error.message.includes('ORA-00904')) {
       friendlyHint = 'Invalid column name. One of the column names does not exist in the specified table.';
     }

@@ -761,6 +761,31 @@
             </button>
           </div>
         </div>
+
+        <!-- Query 5: Sales Order Invoices & Dispatches (Active Update) -->
+        <div class="query-item-card active-card">
+          <div>
+            <div class="query-item-header">
+              <span class="query-num">Query 5 &bull; Sales & Orders</span>
+              <span class="query-badge badge-active">Update Active</span>
+            </div>
+            <div class="query-name">Sales Order Invoices & Dispatches</div>
+            <div class="query-desc">
+              Finished goods customer dispatches, excise invoices, GST breakdown, material cost, and grand total.
+            </div>
+            <div class="table-target">
+              Table: <strong>sales_order_invoices</strong>
+            </div>
+          </div>
+          <div class="query-actions">
+            <button class="btn-update" id="btnUpdateSales" onclick="updateQueryData('sales_order_invoices', this)">
+              <span>🔄 Update PostgreSQL</span>
+            </button>
+            <button class="btn-view" onclick="loadQueryIntoEditor('sales_order_invoices')">
+              👁️ Load in Editor
+            </button>
+          </div>
+        </div>
       </div>
 
       <!-- Sync Status Alert Notification -->
@@ -801,6 +826,7 @@
                 <option value="gate_inward_entries">gate_inward_entries</option>
                 <option value="gate_outward_entries">gate_outward_entries</option>
                 <option value="bill_of_materials">bill_of_materials</option>
+                <option value="sales_order_invoices">sales_order_invoices</option>
               </select>
             </div>
           </div>
@@ -961,6 +987,8 @@
         tableSelect.value = 'bill_of_materials';
       } else if (s.includes('PO_HEADERS_ALL') || s.includes('REMANING_QTY') || s.includes('PO_DISTRIBUTIONS_ALL')) {
         tableSelect.value = 'pending_purchase_orders';
+      } else if (s.includes('OE_ORDER_HEADERS_ALL') || s.includes('XXHHL_INVOICE_DETAILS') || s.includes('EXCISE_INVOICE_NO') || s.includes('MCAV') || s.includes('AV_WITHOUT_DISC')) {
+        tableSelect.value = 'sales_order_invoices';
       }
     }
 
@@ -975,6 +1003,7 @@
         inward_gate: 'gate_inward_entries',
         outward_gate: 'gate_outward_entries',
         bom: 'bill_of_materials',
+        sales_order_invoices: 'sales_order_invoices',
       };
       if (tableSelect && tableMap[queryId]) {
         tableSelect.value = tableMap[queryId];
@@ -990,6 +1019,7 @@
           if (queryId === 'inward_gate') fallbackFile = 'gate_inward_test.sql';
           if (queryId === 'outward_gate') fallbackFile = 'gate_outward_test.sql';
           if (queryId === 'bom') fallbackFile = 'bom_test.sql';
+          if (queryId === 'sales_order_invoices') fallbackFile = 'sales_order_invoices_test.sql';
           const res = await fetch(`/queries/${fallbackFile}`);
           if (res.ok) {
             sqlInput.value = (await res.text()).trim();

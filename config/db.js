@@ -94,7 +94,13 @@ async function getConnection() {
   if (!poolInstance) {
     throw new Error('Database connection pool is not initialized.');
   }
-  return await poolInstance.getConnection();
+  const conn = await poolInstance.getConnection();
+  try {
+    await conn.execute('ALTER SESSION SET CURRENT_SCHEMA = APPS');
+  } catch (err) {
+    // Non-fatal if schema switch is not supported or user lacks privilege
+  }
+  return conn;
 }
 
 /**
