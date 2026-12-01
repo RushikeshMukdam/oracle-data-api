@@ -92,6 +92,48 @@ const QUERIES_CONFIG = {
     },
     defaultBinds: {},
   },
+  sales_order_invoices: {
+    id: 'sales_order_invoices',
+    number: 5,
+    title: 'Sales Order Invoices & Dispatches',
+    domain: 'Sales & Order Management',
+    description: 'Customer dispatches, excise invoices, GST breakdown, material cost, and grand total.',
+    targetTable: process.env.POSTGRES_SALES_TABLE || 'sales_order_invoices',
+    canUpdate: true, // Query 5 update functionality is active
+    getSql: () => {
+      const sqlPath = path.join(__dirname, 'queries', 'sales_order_invoices_test.sql');
+      return fs.readFileSync(sqlPath, 'utf8').replace(/;+\s*$/, '').trim();
+    },
+    defaultBinds: {},
+  },
+  order_intake: {
+    id: 'order_intake',
+    number: 6,
+    title: 'Order Intake (26-27)',
+    domain: 'Sales & Order Management',
+    description: 'Order intake details from apps.XXIML_ORDER_INTAKE_2627 including customer, item, quantities, dates, and pricing.',
+    targetTable: process.env.POSTGRES_ORDER_INTAKE_TABLE || 'order_intake',
+    canUpdate: true, // Query 6 update functionality is active
+    getSql: () => {
+      const sqlPath = path.join(__dirname, 'queries', 'order_intake_test.sql');
+      return fs.readFileSync(sqlPath, 'utf8').replace(/;+\s*$/, '').trim();
+    },
+    defaultBinds: {},
+  },
+  vector_bom_mto: {
+    id: 'vector_bom_mto',
+    number: 7,
+    title: 'Vector BOM MTO (RM Shortage)',
+    domain: 'Engineering & Manufacturing',
+    description: 'Make-to-order BOM explosion with RM shortage > 0 from apps.xxhhl_vector_bom_mto.',
+    targetTable: process.env.POSTGRES_VECTOR_BOM_TABLE || 'vector_bom_mto',
+    canUpdate: true, // Query 7 update functionality is active
+    getSql: () => {
+      const sqlPath = path.join(__dirname, 'queries', 'vector_bom_mto_test.sql');
+      return fs.readFileSync(sqlPath, 'utf8').replace(/;+\s*$/, '').trim();
+    },
+    defaultBinds: {},
+  },
 };
 
 /**

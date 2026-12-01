@@ -786,6 +786,56 @@
             </button>
           </div>
         </div>
+
+        <!-- Query 6: Order Intake 26-27 (Active Update) -->
+        <div class="query-item-card active-card">
+          <div>
+            <div class="query-item-header">
+              <span class="query-num">Query 6 &bull; Sales & Orders</span>
+              <span class="query-badge badge-active">Update Active</span>
+            </div>
+            <div class="query-name">Order Intake (26-27)</div>
+            <div class="query-desc">
+              Sales order intake records from XXIML_ORDER_INTAKE_2627 with customer, item, quantities, dates, and pricing.
+            </div>
+            <div class="table-target">
+              Table: <strong>order_intake</strong>
+            </div>
+          </div>
+          <div class="query-actions">
+            <button class="btn-update" id="btnUpdateOrderIntake" onclick="updateQueryData('order_intake', this)">
+              <span>🔄 Update PostgreSQL</span>
+            </button>
+            <button class="btn-view" onclick="loadQueryIntoEditor('order_intake')">
+              👁️ Load in Editor
+            </button>
+          </div>
+        </div>
+
+        <!-- Query 7: Vector BOM MTO (RM Shortage > 0) (Active Update) -->
+        <div class="query-item-card active-card">
+          <div>
+            <div class="query-item-header">
+              <span class="query-num">Query 7 &bull; Manufacturing</span>
+              <span class="query-badge badge-active">Update Active</span>
+            </div>
+            <div class="query-name">Vector BOM MTO (RM Shortage)</div>
+            <div class="query-desc">
+              Make-to-order BOM component shortages (shortage_rm &gt; 0) with stock pegging and FG details.
+            </div>
+            <div class="table-target">
+              Table: <strong>vector_bom_mto</strong>
+            </div>
+          </div>
+          <div class="query-actions">
+            <button class="btn-update" id="btnUpdateVectorBom" onclick="updateQueryData('vector_bom_mto', this)">
+              <span>🔄 Update PostgreSQL</span>
+            </button>
+            <button class="btn-view" onclick="loadQueryIntoEditor('vector_bom_mto')">
+              👁️ Load in Editor
+            </button>
+          </div>
+        </div>
       </div>
 
       <!-- Sync Status Alert Notification -->
@@ -827,6 +877,8 @@
                 <option value="gate_outward_entries">gate_outward_entries</option>
                 <option value="bill_of_materials">bill_of_materials</option>
                 <option value="sales_order_invoices">sales_order_invoices</option>
+                <option value="order_intake">order_intake</option>
+                <option value="vector_bom_mto">vector_bom_mto</option>
               </select>
             </div>
           </div>
@@ -989,6 +1041,10 @@
         tableSelect.value = 'pending_purchase_orders';
       } else if (s.includes('OE_ORDER_HEADERS_ALL') || s.includes('XXHHL_INVOICE_DETAILS') || s.includes('EXCISE_INVOICE_NO') || s.includes('MCAV') || s.includes('AV_WITHOUT_DISC')) {
         tableSelect.value = 'sales_order_invoices';
+      } else if (s.includes('XXIML_ORDER_INTAKE') || s.includes('ORDER_INTAKE')) {
+        tableSelect.value = 'order_intake';
+      } else if (s.includes('XXHHL_VECTOR_BOM_MTO') || s.includes('VECTOR_BOM_MTO')) {
+        tableSelect.value = 'vector_bom_mto';
       }
     }
 
@@ -1004,6 +1060,8 @@
         outward_gate: 'gate_outward_entries',
         bom: 'bill_of_materials',
         sales_order_invoices: 'sales_order_invoices',
+        order_intake: 'order_intake',
+        vector_bom_mto: 'vector_bom_mto',
       };
       if (tableSelect && tableMap[queryId]) {
         tableSelect.value = tableMap[queryId];
@@ -1020,6 +1078,8 @@
           if (queryId === 'outward_gate') fallbackFile = 'gate_outward_test.sql';
           if (queryId === 'bom') fallbackFile = 'bom_test.sql';
           if (queryId === 'sales_order_invoices') fallbackFile = 'sales_order_invoices_test.sql';
+          if (queryId === 'order_intake') fallbackFile = 'order_intake_test.sql';
+          if (queryId === 'vector_bom_mto') fallbackFile = 'vector_bom_mto_test.sql';
           const res = await fetch(`/queries/${fallbackFile}`);
           if (res.ok) {
             sqlInput.value = (await res.text()).trim();
